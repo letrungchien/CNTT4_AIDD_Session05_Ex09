@@ -4,8 +4,8 @@
 
 - **Bối cảnh:** Phòng Mai sắp sửa máy chiếu. Người dùng cần chuyển lịch đặt phòng hiện có sang một phòng họp khác trong khi **giữ nguyên ngày, giờ bắt đầu và giờ kết thúc**.
 - **Phạm vi hai giai đoạn:**
-  - **Giai đoạn 1 (đã thực hiện trong hội thoại này):** Chỉ dựng giao diện đổi phòng, không sửa backend, không lưu database, không giả lập lưu thành công.
-  - **Giai đoạn 2 (hội thoại mới):** Đọc tài liệu này, đối chiếu với code thực tế, triển khai API backend với transaction và kiểm soát xung đột, kết nối giao diện với API, viết automated tests, kiểm thử bằng dữ liệu thực tế (`npm run show:bookings`), hoàn thiện `ai-log.md` và `evidence/`, commit & push lên `CNTT4_AIDD_Session05_Ex09`.
+  - **Giai đoạn 1 (đã hoàn thành):** Chỉ dựng giao diện đổi phòng, không sửa backend, không lưu database, không giả lập lưu thành công.
+  - **Giai đoạn 2 (đã hoàn thành code, kiểm thử & tài liệu):** Đã triển khai endpoint `PATCH /api/bookings/:id/transfer` có transaction `BEGIN IMMEDIATE`, kết nối `RoomTransferForm` với API thật (gỡ `SAMPLE_ROOMS`), viết và chạy 7 automated tests (`npm test`: 7/7 PASS), kiểm chứng dữ liệu thực tế bằng `npm run show:bookings`, tạo `ai-log.md`, `docs/student-explanation.md`, `evidence/README.md`. Chỉ còn bước chụp 8 ảnh thật và commit/push sau khi sinh viên xác nhận.
 
 ## 2. Các file đã tạo / chỉnh sửa trong Giai đoạn 1
 
@@ -31,15 +31,20 @@
   - Khi bấm **"Xác nhận đổi phòng"** ở Giai đoạn 1, form chỉ kiểm tra hợp lệ cơ bản ở client rồi hiển thị thông báo rõ ràng rằng API backend chưa được kết nối và dữ liệu chưa bị thay đổi.
   - Không giả lập lưu thành công, không sửa state `bookings`, không `UPDATE`/`INSERT` vào SQLite.
 
-## 4. Những việc chưa hoàn thành (dành cho Giai đoạn 2)
+## 4. Trạng thái Giai đoạn 2 (Đã hoàn thành & phần còn lại thủ công)
 
-1. Triển khai endpoint backend đổi phòng trong `server/index.js` kèm transaction SQLite (`BEGIN IMMEDIATE ... COMMIT` / `ROLLBACK`) và kiểm soát xung đột khi nhiều yêu cầu cùng đổi/đặt vào cùng một phòng.
-2. Kết nối `RoomTransferForm` trong `src/MyBookings.jsx` với API đổi phòng (truyền prop `onSubmit` gọi API, cập nhật danh sách booking bằng booking mới trả về, hiển thị thông báo lỗi/thành công rõ ràng).
-3. Viết và chạy automated tests (ví dụ dùng `node --test`) kiểm chứng trường hợp thành công, trùng phòng, rollback transaction, và xung đột đồng thời (concurrent requests).
-4. Kiểm thử thực tế trên dữ liệu SQLite với `npm run show:bookings` cho cả Trường hợp A (thành công) và Trường hợp B (trùng phòng).
-5. Chụp ảnh minh chứng thực tế lưu vào `evidence/` (giao diện đổi phòng, đổi phòng thành công, trường hợp trùng phòng, dữ liệu booking cũ và mới).
-6. Viết `ai-log.md` theo mẫu `templates/ai-log.md`.
-7. Kiểm tra `git status`, `git diff`, commit với message `feat: implement transactional booking room transfer` và push lên `CNTT4_AIDD_Session05_Ex09`.
+### Đã hoàn thành trong Giai đoạn 2
+1. Đã cập nhật `server/db.js` (tách `createDatabase(dbPath)`, bật `PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;`).
+2. Đã triển khai `transferBookingRoom` và endpoint `PATCH /api/bookings/:id/transfer` trong `server/index.js` với transaction SQLite `BEGIN IMMEDIATE ... COMMIT` / `ROLLBACK`, kiểm tra tồn tại, kiểm tra xung đột thời gian (loại trừ booking đã hủy), soft delete booking cũ (`cancelled_at`), và `INSERT` booking mới giữ nguyên ngày/giờ.
+3. Đã kết nối `RoomTransferForm` trong `src/MyBookings.jsx` với `PATCH /api/bookings/:id/transfer`, gỡ bỏ `SAMPLE_ROOMS` để luôn lấy phòng thật từ `GET /api/rooms`, cập nhật state từ `result.booking` và hiển thị thông báo thành công/lỗi rõ ràng.
+4. Đã thêm `"test": "node --test"` vào `package.json`, viết và chạy 7 test tự động tại `server/transfer.test.js` (**7/7 PASS, 0 FAIL**), chạy `npm run build` thành công (`726 ms`).
+5. Đã kiểm chứng thực tế trên `server/data.db` với `npm run show:bookings` cho cả Trường hợp A (thành công: 4 → 5 dòng, `id = 4` có `cancelled_at`, `id = 5` ở Phòng Trúc giữ nguyên `09:00–10:00`) và Trường hợp B (trùng phòng `409`: giữ nguyên 7 dòng, `id = 6` vẫn có `cancelled_at = null`).
+6. Đã tạo `ai-log.md`, `docs/student-explanation.md`, `evidence/README.md`.
+
+### Còn lại (thủ công bởi sinh viên trước khi nộp)
+1. Tự chụp 8 ảnh thật đặt vào `evidence/` theo hướng dẫn tại `evidence/README.md`.
+2. Tự chạy lại `npm test`, `npm run server`, `npm run dev` và kiểm tra giao diện tại `http://localhost:5190`.
+3. Xác nhận và thực hiện `git commit` / `git push` lên `CNTT4_AIDD_Session05_Ex09`.
 
 ## 5. Những gì đã thực sự thử nghiệm ở Giai đoạn 1
 
@@ -61,6 +66,9 @@ npm run dev
 
 # Kiểm tra dữ liệu thực tế trong bảng bookings
 npm run show:bookings
+
+# Chạy toàn bộ automated tests
+npm test
 ```
 
 Cách xem giao diện đổi phòng:

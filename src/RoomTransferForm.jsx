@@ -25,26 +25,22 @@ export default function RoomTransferForm({booking, rooms, onCancel, onSubmit}) {
       return;
     }
 
-    if (onSubmit) {
-      setSubmitting(true);
-      try {
-        const result = await onSubmit(booking.id, numericTargetId);
-        if (result?.message) {
-          setStatusMessage(result.message);
-        }
-      } catch (err) {
-        setErrorMessage(err.message || 'Không thể đổi phòng.');
-      } finally {
-        setSubmitting(false);
-      }
+    if (!onSubmit) {
+      setErrorMessage('Chức năng đổi phòng chưa được kết nối xử lý.');
       return;
     }
 
-    const selectedRoom = availableRooms.find((room) => room.id === numericTargetId);
-    const targetName = selectedRoom ? selectedRoom.name : `Phòng #${numericTargetId}`;
-    setStatusMessage(
-      `Giai đoạn 1 (chỉ dựng giao diện): chưa kết nối API đổi phòng sang ${targetName}. Dữ liệu lịch đặt phòng chưa bị thay đổi.`,
-    );
+    setSubmitting(true);
+    try {
+      const result = await onSubmit(booking.id, numericTargetId);
+      if (result?.message) {
+        setStatusMessage(result.message);
+      }
+    } catch (err) {
+      setErrorMessage(err.message || 'Không thể đổi phòng.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

@@ -1,12 +1,6 @@
 import {useEffect, useState} from 'react';
 import RoomTransferForm from './RoomTransferForm.jsx';
 
-const SAMPLE_ROOMS = [
-  {id: 1, name: 'Phòng Sen', capacity: 6},
-  {id: 2, name: 'Phòng Trúc', capacity: 10},
-  {id: 3, name: 'Phòng Mai', capacity: 20},
-];
-
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
 function formatDate(isoDate) {
@@ -20,9 +14,10 @@ function formatDate(isoDate) {
 
 export default function MyBookings({onBookRoom}) {
   const [bookings, setBookings] = useState([]);
-  const [rooms, setRooms] = useState(SAMPLE_ROOMS);
+  const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [confirmingId, setConfirmingId] = useState(null);
   const [cancellingId, setCancellingId] = useState(null);
   const [editingId, setEditingId] = useState(null);
@@ -39,16 +34,15 @@ export default function MyBookings({onBookRoom}) {
         if (!response.ok) throw new Error('Không tải được danh sách lịch');
         return response.json();
       }),
-      fetch('/api/rooms')
-        .then((response) => (response.ok ? response.json() : SAMPLE_ROOMS))
-        .catch(() => SAMPLE_ROOMS),
+      fetch('/api/rooms').then((response) => {
+        if (!response.ok) throw new Error('Không tải được danh sách phòng');
+        return response.json();
+      }),
     ])
       .then(([bookingData, roomData]) => {
         if (active) {
           setBookings(bookingData);
-          if (Array.isArray(roomData) && roomData.length > 0) {
-            setRooms(roomData);
-          }
+          setRooms(roomData);
           setLoading(false);
         }
       })
@@ -94,11 +88,36 @@ export default function MyBookings({onBookRoom}) {
     setConfirmingId(null);
     setEditingId(null);
     setEditError('');
+    setSuccessMessage('');
     setTransferringId(booking.id);
   };
 
   const cancelTransferring = () => {
     setTransferringId(null);
+  };
+
+  const transferRoom = async (id, targetRoomId) => {
+    setError('');
+    setSuccessMessage('');
+    const response = await fetch(`/api/bookings/${id}/transfer`, {
+      method: 'PATCH',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({targetRoomId}),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || 'Không thể đổi phòng');
+    }
+    setBookings((prev) =>
+      prev
+        .map((item) => (item.id === id ? result.booking : item))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)),
+    );
+    setTransferringId(null);
+    setSuccessMessage(
+      `Đã chuyển lịch "${result.booking.title}" sang ${result.booking.roomName} (${result.booking.startTime}–${result.booking.endTime}).`,
+    );
+    return {booking: result.booking};
   };
 
   const cancelEditing = () => {
@@ -147,7 +166,8 @@ export default function MyBookings({onBookRoom}) {
 
   return (
     <section className="my-bookings">
-      {error && <p className="error-text">{error}</p>}
+      {error && <p className="error-text" role="alert">{error}</p>}
+      {successMessage && <p className="success-banner" role="status">{successMessage}</p>}
       {bookings.length === 0 ? (
         <div className="empty-state">
           <p>Bạn chưa có lịch đặt phòng nào.</p>
@@ -267,6 +287,7 @@ export default function MyBookings({onBookRoom}) {
                     booking={booking}
                     rooms={rooms}
                     onCancel={cancelTransferring}
+                    onSubmit={transferRoom}
                   />
                 )}
               </article>
