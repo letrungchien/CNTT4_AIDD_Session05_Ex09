@@ -59,3 +59,4 @@
 - Cách làm việc tiếp nối từ tài liệu bàn giao (`docs/handoff.md`) qua hai giai đoạn mà không làm mất quyết định nghiệp vụ.
 - Cách kiểm tra giao nhau giữa hai khoảng thời gian (`start_time < target_end AND end_time > target_start`) và loại trừ bản ghi đã hủy (`cancelled_at IS NULL`).
 - Cách kết hợp soft delete + insert bản ghi mới trong transaction `BEGIN IMMEDIATE` để vừa bảo toàn lịch sử, vừa ngăn xung đột khi nhiều người đổi vào cùng một phòng cùng lúc.
+

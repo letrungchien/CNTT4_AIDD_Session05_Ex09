@@ -64,3 +64,4 @@ Bộ 7 test tự động trong `server/transfer.test.js` (`npm test` – 7/7 PAS
 - **Trường hợp B (trùng một phần thời gian):** Trả `409`, booking cũ ở Phòng Mai vẫn hoạt động (`cancelled_at = null`), booking ở Phòng Sen không đổi, không tạo dòng mới.
 - **Loại trừ booking đã hủy ở phòng đích:** Đổi phòng thành công khi khung giờ ở phòng đích chỉ có lịch đã hủy.
 - **Lỗi biên (`400`/`404`), transaction rollback (`500` khi `INSERT` lỗi), xung đột đồng thời (`Promise.all`: 1 thành công `200` – 1 nhận `409`), và không làm hỏng các API cũ** đều đã được kiểm chứng thực tế.
+

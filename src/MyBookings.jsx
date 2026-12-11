@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import RoomTransferForm from './RoomTransferForm.jsx';
 
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -12,7 +12,7 @@ function formatDate(isoDate) {
   return `${weekday}, ${dd}/${mm}`;
 }
 
-export default function MyBookings({onBookRoom}) {
+export default function MyBookings({ onBookRoom }) {
   const [bookings, setBookings] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +61,7 @@ export default function MyBookings({onBookRoom}) {
     setCancellingId(id);
     setError('');
     try {
-      const response = await fetch(`/api/bookings/${id}/cancel`, {method: 'PATCH'});
+      const response = await fetch(`/api/bookings/${id}/cancel`, { method: 'PATCH' });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || 'Không thể hủy lịch');
@@ -101,8 +101,8 @@ export default function MyBookings({onBookRoom}) {
     setSuccessMessage('');
     const response = await fetch(`/api/bookings/${id}/transfer`, {
       method: 'PATCH',
-      headers: {'content-type': 'application/json'},
-      body: JSON.stringify({targetRoomId}),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ targetRoomId }),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -117,7 +117,7 @@ export default function MyBookings({onBookRoom}) {
     setSuccessMessage(
       `Đã chuyển lịch "${result.booking.title}" sang ${result.booking.roomName} (${result.booking.startTime}–${result.booking.endTime}).`,
     );
-    return {booking: result.booking};
+    return { booking: result.booking };
   };
 
   const cancelEditing = () => {
@@ -140,8 +140,8 @@ export default function MyBookings({onBookRoom}) {
     try {
       const response = await fetch(`/api/bookings/${id}/reschedule`, {
         method: 'PATCH',
-        headers: {'content-type': 'application/json'},
-        body: JSON.stringify({startTime: editStartTime, endTime: editEndTime}),
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ startTime: editStartTime, endTime: editEndTime }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
